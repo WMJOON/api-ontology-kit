@@ -1,0 +1,53 @@
+# API 프로필 위반 예시(negative fixture). 정본 데이터에는 넣지 않는다.
+# '# expect: 검사 종류 | 대상 IRI 일부 | 메시지 일부' 주석을 tests/test_validation.py가 읽는다.
+
+@prefix {{PREFIX}}: <{{NS}}> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+{{PREFIX}}:ApiTag_FixtureAdmin a {{PREFIX}}:ApiTag ; rdfs:label "FIXTURE.ADMIN" ; {{PREFIX}}:tagDomain "Admin" .
+{{PREFIX}}:Source_Fixture-20260101 a {{PREFIX}}:SourceDocument ; rdfs:label "위반 예시 출처" ;
+  {{PREFIX}}:documentDate "2026-01-01"^^xsd:date .
+
+# expect: [core] | EP-900 | FETCH
+# expect: [core] | EP-900 | EP-000 형식 코드
+# expect: [sparql] | EP-900 | IRI 로컬 이름과 skos:notation
+# expect: [sparql] | EP-900 | 영향 유형·범위
+{{PREFIX}}:EP-900 a {{PREFIX}}:Endpoint ;
+  skos:notation "EP-9999" ;
+  {{PREFIX}}:method "FETCH" ;
+  {{PREFIX}}:asIsPath "/api/fixture/bad" ;
+  {{PREFIX}}:lifecycleStatus {{PREFIX}}:Status_Keep ;
+  {{PREFIX}}:hasTag {{PREFIX}}:ApiTag_FixtureAdmin ;
+  {{PREFIX}}:affectsResponseOf {{PREFIX}}:EP-901 ;
+  {{PREFIX}}:influenceCategory "지식 데이터" ;
+  {{PREFIX}}:statedIn {{PREFIX}}:Source_Fixture-20260101 .
+
+# expect: [sparql] | EP-901 | 코드(skos:notation)가 겹치면
+# expect: [sparql] | EP-901 | 삭제 판정 엔드포인트는 현재 연동
+# expect: [core] | EP-901 | 출처 문서(statedIn)
+{{PREFIX}}:EP-901 a {{PREFIX}}:Endpoint ;
+  skos:notation "EP-902" ;
+  {{PREFIX}}:method "GET" ;
+  {{PREFIX}}:asIsPath "/api/fixture/dup" ;
+  {{PREFIX}}:lifecycleStatus {{PREFIX}}:Status_Delete ;
+  {{PREFIX}}:isCurrentIntegration true ;
+  {{PREFIX}}:hasTag {{PREFIX}}:ApiTag_FixtureAdmin .
+
+{{PREFIX}}:EP-902 a {{PREFIX}}:Endpoint ;
+  skos:notation "EP-902" ;
+  {{PREFIX}}:method "GET" ;
+  {{PREFIX}}:asIsPath "/api/fixture/ok" ;
+  {{PREFIX}}:lifecycleStatus {{PREFIX}}:Status_Keep ;
+  {{PREFIX}}:hasTag {{PREFIX}}:ApiTag_FixtureAdmin ;
+  {{PREFIX}}:hasParameter {{PREFIX}}:EP-902_Param_BadPath ;
+  {{PREFIX}}:statedIn {{PREFIX}}:Source_Fixture-20260101 .
+
+# expect: [sparql] | EP-902_Param_BadPath | 경로 파라미터
+{{PREFIX}}:EP-902_Param_BadPath a {{PREFIX}}:Parameter ;
+  {{PREFIX}}:paramName "bad_path" ; {{PREFIX}}:paramIn "path" ; {{PREFIX}}:required false .
+
+# expect: [sparql] | Field_Orphan_Name | 하나의 스키마
+{{PREFIX}}:Field_Orphan_Name a {{PREFIX}}:SchemaField ;
+  {{PREFIX}}:fieldName "name" ; {{PREFIX}}:required true ; {{PREFIX}}:fieldType "string" .

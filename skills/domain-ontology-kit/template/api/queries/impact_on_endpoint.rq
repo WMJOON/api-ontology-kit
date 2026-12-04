@@ -1,0 +1,23 @@
+# 특정 엔드포인트의 응답에 영향을 주는 엔드포인트 목록 (역방향 조회)
+# 기본 대상은 실제 연동 경로(isCurrentIntegration true)다.
+# 다른 대상을 보려면 VALUES 줄의 주석을 풀고 코드를 넣은 뒤, isCurrentIntegration 줄을 주석 처리한다.
+#
+# 실행: python3 scripts/run_query.py queries/impact_on_endpoint.rq
+
+PREFIX {{PREFIX}}: <{{NS}}>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?targetPath ?code ?category ?scope ?method ?path ?condition
+WHERE {
+  # VALUES ?targetCode { "EP-001" }  ?target skos:notation ?targetCode .
+  ?target {{PREFIX}}:isCurrentIntegration true .
+  ?e {{PREFIX}}:affectsResponseOf ?target ;
+     {{PREFIX}}:method ?method ;
+     {{PREFIX}}:asIsPath ?path .
+  ?target {{PREFIX}}:asIsPath ?targetPath .
+  OPTIONAL { ?e skos:notation ?code }
+  OPTIONAL { ?e {{PREFIX}}:influenceScope ?scope }
+  OPTIONAL { ?e {{PREFIX}}:influenceCategory ?category }
+  OPTIONAL { ?e {{PREFIX}}:influenceCondition ?condition }
+}
+ORDER BY ?category ?path ?method

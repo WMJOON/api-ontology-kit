@@ -1,0 +1,15 @@
+# {{NAME}} 도메인 ABox (개체 데이터). 정의는 *.tbox.ttl, 이름 규칙은 docs/iri-naming-convention.md.
+# 비밀값(키, 비밀번호, 토큰)은 기록하지 않는다. 필요 여부만 속성으로 남긴다.
+
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix {{PREFIX}}: <{{NS}}> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+{{PREFIX}}:AboxData a owl:Ontology ;
+    owl:imports {{PREFIX}}:Ontology .
+
+{{PREFIX}}:Source_Init-{{DATE_COMPACT}} a {{PREFIX}}:SourceDocument ;
+    rdfs:label "온톨로지 초기 생성"@ko ;
+    {{PREFIX}}:documentDate "{{DATE}}"^^xsd:date .

@@ -1,0 +1,25 @@
+# 출처 추적
+# 출처 문서별로 근거로 삼은 개체 수를 보여 준다. 출처 없는 개체가 있으면 맨 아래 "(출처 없음)" 행에 모인다.
+#
+# 실행: python3 scripts/run_query.py queries/source_coverage.rq
+
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX {{PREFIX}}: <{{NS}}>
+
+SELECT ?source ?date (COUNT(DISTINCT ?e) AS ?individuals)
+WHERE {
+  {
+    ?e {{PREFIX}}:statedIn ?s .
+    ?s rdfs:label ?source .
+    OPTIONAL { ?s {{PREFIX}}:documentDate ?date }
+  }
+  UNION
+  {
+    ?e a ?c . ?c a <http://www.w3.org/2002/07/owl#Class> .
+    FILTER(STRSTARTS(STR(?c), STR({{PREFIX}}:)) && ?c != {{PREFIX}}:SourceDocument)
+    FILTER NOT EXISTS { ?e {{PREFIX}}:statedIn ?any }
+    BIND("(출처 없음)" AS ?source)
+  }
+}
+GROUP BY ?source ?date
+ORDER BY DESC(?date) ?source

@@ -1,0 +1,40 @@
+# 엔드포인트 영향도 순위
+# 호출하면 다른 엔드포인트의 응답을 바꾸는 엔드포인트를 영향도 순으로 나열한다.
+#
+# 점수 계산 (서비스에 맞게 가중치를 고친다)
+#   - 영향받는 엔드포인트 1개당 1점
+#   - 실제 연동 경로(isCurrentIntegration true)에 영향을 주면 +5점
+#   - 영향 범위(influenceScope) 가중치: global +10, tenant +3, 그 외 +0
+# 등급
+#   - 최상: 영향 범위가 global
+#   - 높음: 실제 연동 경로에 영향
+#   - 중간: 그 밖에 영향이 있음
+# inUse false 인 엔드포인트는 inUse 열에 false로 표시한다 (현재 미사용).
+#
+# 실행: python3 scripts/run_query.py queries/endpoint_impact_rank.rq
+
+PREFIX {{PREFIX}}: <{{NS}}>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?code ?method ?path ?category ?scope ?targets ?score ?level ?inUse ?condition
+WHERE {
+  {
+    SELECT ?e (COUNT(DISTINCT ?t) AS ?targets)
+           (MAX(IF(EXISTS { ?t {{PREFIX}}:isCurrentIntegration true }, 1, 0)) AS ?cur)
+    WHERE { ?e {{PREFIX}}:affectsResponseOf ?t }
+    GROUP BY ?e
+  }
+  ?e {{PREFIX}}:method ?method ;
+     {{PREFIX}}:asIsPath ?path .
+  OPTIONAL { ?e skos:notation ?code }
+  OPTIONAL { ?e {{PREFIX}}:influenceCategory ?category }
+  OPTIONAL { ?e {{PREFIX}}:influenceCondition ?condition }
+  OPTIONAL { ?e {{PREFIX}}:influenceScope ?scope0 }
+  OPTIONAL { ?e {{PREFIX}}:inUse ?inUse0 }
+  BIND(COALESCE(?scope0, "") AS ?scope)
+  BIND(COALESCE(?inUse0, true) AS ?inUse)
+  BIND(IF(?scope = "global", 10, IF(?scope = "tenant", 3, 0)) AS ?scopeWeight)
+  BIND(?targets + 5 * ?cur + ?scopeWeight AS ?score)
+  BIND(IF(?scope = "global", "최상", IF(?cur = 1, "높음", "중간")) AS ?level)
+}
+ORDER BY DESC(?score) ?code

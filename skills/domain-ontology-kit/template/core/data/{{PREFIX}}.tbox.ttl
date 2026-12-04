@@ -1,0 +1,42 @@
+# {{NAME}} 도메인 스키마 TBox (클래스·속성 정의). 접두사 {{PREFIX}}:
+# 개체 데이터는 *.abox.ttl, 검증 규칙은 *.shapes.ttl. 공유할 때는 data/ 폴더를 통째로 전달한다.
+# 클래스·속성을 더할 때는 rdfs:label과 rdfs:comment(한국어 설명)를 반드시 단다.
+
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix {{PREFIX}}: <{{NS}}> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+{{PREFIX}}:Ontology a owl:Ontology ;
+    rdfs:label "{{NAME}} 도메인 스키마"@ko ;
+    vann:preferredNamespacePrefix "{{PREFIX}}" ;
+    vann:preferredNamespaceUri "{{NS}}" .
+
+# ---------- 출처 ----------
+
+{{PREFIX}}:SourceDocument a owl:Class ;
+    rdfs:label "출처 문서"@ko ;
+    rdfs:comment "개체의 근거가 된 문서 (명세, 회의록, 결정 기록 등). 파일 위치와 기준일을 단다."@ko .
+
+{{PREFIX}}:statedIn a owl:ObjectProperty ;
+    rdfs:label "출처"@ko ;
+    rdfs:comment "이 개체의 근거가 된 출처 문서."@ko ;
+    rdfs:range {{PREFIX}}:SourceDocument .
+
+{{PREFIX}}:documentDate a owl:DatatypeProperty ;
+    rdfs:label "기준일"@ko ;
+    rdfs:comment "출처 문서의 기준일 (작성일 또는 판정일)."@ko ;
+    rdfs:domain {{PREFIX}}:SourceDocument ;
+    rdfs:range xsd:date .
+
+{{PREFIX}}:filePath a owl:DatatypeProperty ;
+    rdfs:label "파일 경로"@ko ;
+    rdfs:comment "출처 문서의 저장 위치 (저장소 기준 상대 경로 또는 URL)."@ko ;
+    rdfs:domain {{PREFIX}}:SourceDocument ;
+    rdfs:range xsd:string .
+
+{{PREFIX}}:note a owl:DatatypeProperty ;
+    rdfs:label "비고"@ko ;
+    rdfs:comment "개체에 대한 보충 설명. 확인되지 않은 내용은 앞에 [추정]을 붙인다."@ko ;
+    rdfs:range xsd:string .

@@ -1,0 +1,15 @@
+# {{NAME}} API 프로필 ABox. 수명 상태 두 개를 미리 넣어 둔다. 엔드포인트·스키마는 이 파일에 더한다.
+# 엔드포인트 코드(EP-000)는 한 번 부여하면 바꾸거나 재사용하지 않는다. 규칙은 docs/iri-naming-convention.md.
+
+@prefix {{PREFIX}}: <{{NS}}> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+{{PREFIX}}:Status_Keep a {{PREFIX}}:LifecycleStatus ;
+    rdfs:label "유지"@ko ;
+    skos:notation "keep" .
+
+{{PREFIX}}:Status_Delete a {{PREFIX}}:LifecycleStatus ;
+    rdfs:label "삭제"@ko ;
+    skos:notation "delete" .

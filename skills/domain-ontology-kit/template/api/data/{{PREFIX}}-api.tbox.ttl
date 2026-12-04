@@ -1,0 +1,201 @@
+# {{NAME}} API 프로필 TBox. 엔드포인트·파라미터·스키마·응답 코드·영향 관계를 정의한다. 접두사 {{PREFIX}}:
+# 이 파일의 용어는 코어 TBox와 같은 네임스페이스를 쓴다. 출처(statedIn, SourceDocument)와 비고(note)는 코어에 있다.
+
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix {{PREFIX}}: <{{NS}}> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# ---------- 클래스 ----------
+
+{{PREFIX}}:Endpoint a owl:Class ;
+    rdfs:label "엔드포인트"@ko ;
+    rdfs:comment "메서드와 경로 한 쌍으로 정의되는 API 오퍼레이션. IRI와 skos:notation은 EP-000 형식 고정 코드다."@ko .
+
+{{PREFIX}}:ApiTag a owl:Class ;
+    rdfs:label "API 그룹"@ko ;
+    rdfs:comment "엔드포인트를 묶는 그룹 (OpenAPI tag 하나). tagDomain으로 상위 묶음을 단다."@ko .
+
+{{PREFIX}}:LifecycleStatus a owl:Class ;
+    rdfs:label "수명 상태"@ko ;
+    rdfs:comment "엔드포인트의 유지·삭제 판정 상태 (Status_Keep, Status_Delete)."@ko .
+
+{{PREFIX}}:Parameter a owl:Class ;
+    rdfs:label "파라미터"@ko ;
+    rdfs:comment "경로·쿼리·헤더 파라미터."@ko .
+
+{{PREFIX}}:ResponseCode a owl:Class ;
+    rdfs:label "응답 코드"@ko ;
+    rdfs:comment "HTTP 응답 코드와 그 응답 본문 스키마."@ko .
+
+{{PREFIX}}:PayloadSchema a owl:Class ;
+    rdfs:label "페이로드 스키마"@ko ;
+    rdfs:comment "요청·응답 본문 구조 (OpenAPI components.schemas 하나)."@ko .
+
+{{PREFIX}}:SchemaField a owl:Class ;
+    rdfs:label "스키마 필드"@ko ;
+    rdfs:comment "스키마를 구성하는 필드 (요청·응답 공통)."@ko .
+
+# ---------- 관계 ----------
+
+{{PREFIX}}:hasTag a owl:ObjectProperty ;
+    rdfs:label "API 그룹"@ko ;
+    rdfs:comment "엔드포인트가 속한 API 그룹."@ko ;
+    rdfs:domain {{PREFIX}}:Endpoint ;
+    rdfs:range {{PREFIX}}:ApiTag .
+
+{{PREFIX}}:lifecycleStatus a owl:ObjectProperty ;
+    rdfs:label "수명 상태"@ko ;
+    rdfs:comment "엔드포인트의 유지·삭제 판정."@ko ;
+    rdfs:domain {{PREFIX}}:Endpoint ;
+    rdfs:range {{PREFIX}}:LifecycleStatus .
+
+{{PREFIX}}:hasParameter a owl:ObjectProperty ;
+    rdfs:label "파라미터"@ko ;
+    rdfs:comment "엔드포인트의 경로·쿼리·헤더 파라미터."@ko ;
+    rdfs:domain {{PREFIX}}:Endpoint ;
+    rdfs:range {{PREFIX}}:Parameter .
+
+{{PREFIX}}:hasRequestSchema a owl:ObjectProperty ;
+    rdfs:label "요청 스키마"@ko ;
+    rdfs:comment "요청 본문 스키마."@ko ;
+    rdfs:domain {{PREFIX}}:Endpoint ;
+    rdfs:range {{PREFIX}}:PayloadSchema .
+
+{{PREFIX}}:hasResponseCode a owl:ObjectProperty ;
+    rdfs:label "응답 코드"@ko ;
+    rdfs:comment "엔드포인트가 돌려주는 응답 코드."@ko ;
+    rdfs:domain {{PREFIX}}:Endpoint ;
+    rdfs:range {{PREFIX}}:ResponseCode .
+
+{{PREFIX}}:responseSchema a owl:ObjectProperty ;
+    rdfs:label "응답 스키마"@ko ;
+    rdfs:comment "응답 코드의 본문 스키마."@ko ;
+    rdfs:domain {{PREFIX}}:ResponseCode ;
+    rdfs:range {{PREFIX}}:PayloadSchema .
+
+{{PREFIX}}:hasField a owl:ObjectProperty ;
+    rdfs:label "필드"@ko ;
+    rdfs:comment "스키마를 구성하는 필드. 필드는 정확히 한 스키마에 속한다."@ko ;
+    rdfs:domain {{PREFIX}}:PayloadSchema ;
+    rdfs:range {{PREFIX}}:SchemaField .
+
+{{PREFIX}}:refSchema a owl:ObjectProperty ;
+    rdfs:label "하위 스키마"@ko ;
+    rdfs:comment "필드가 참조하는 하위 스키마 (중첩 객체)."@ko ;
+    rdfs:domain {{PREFIX}}:SchemaField ;
+    rdfs:range {{PREFIX}}:PayloadSchema .
+
+{{PREFIX}}:affectsResponseOf a owl:ObjectProperty ;
+    rdfs:label "영향 대상"@ko ;
+    rdfs:comment "이 엔드포인트를 호출하면 대상 엔드포인트의 응답(내용·상태·분류 결과)이 달라질 수 있다."@ko ;
+    rdfs:domain {{PREFIX}}:Endpoint ;
+    rdfs:range {{PREFIX}}:Endpoint .
+
+{{PREFIX}}:supersedes a owl:ObjectProperty ;
+    rdfs:label "대체 대상"@ko ;
+    rdfs:comment "이 엔드포인트가 대체하는 이전 엔드포인트."@ko ;
+    rdfs:domain {{PREFIX}}:Endpoint ;
+    rdfs:range {{PREFIX}}:Endpoint .
+
+# ---------- 값 ----------
+
+{{PREFIX}}:method a owl:DatatypeProperty ;
+    rdfs:label "메서드"@ko ;
+    rdfs:comment "HTTP 메서드 (GET, POST, PUT, PATCH, DELETE)."@ko ;
+    rdfs:domain {{PREFIX}}:Endpoint ;
+    rdfs:range xsd:string .
+
+{{PREFIX}}:asIsPath a owl:DatatypeProperty ;
+    rdfs:label "현재 경로"@ko ;
+    rdfs:comment "현재 서비스 중인 경로 (/로 시작)."@ko ;
+    rdfs:domain {{PREFIX}}:Endpoint ;
+    rdfs:range xsd:string .
+
+{{PREFIX}}:toBePath a owl:DatatypeProperty ;
+    rdfs:label "정리 후 경로"@ko ;
+    rdfs:comment "경로 정리 계획이 있을 때의 목표 경로."@ko ;
+    rdfs:domain {{PREFIX}}:Endpoint ;
+    rdfs:range xsd:string .
+
+{{PREFIX}}:tagDomain a owl:DatatypeProperty ;
+    rdfs:label "상위 묶음"@ko ;
+    rdfs:comment "API 그룹의 상위 묶음 (예시: Service, Admin)."@ko ;
+    rdfs:domain {{PREFIX}}:ApiTag ;
+    rdfs:range xsd:string .
+
+{{PREFIX}}:paramName a owl:DatatypeProperty ;
+    rdfs:label "파라미터 이름"@ko ;
+    rdfs:comment "원래 파라미터 이름 (명세 표기 그대로)."@ko ;
+    rdfs:domain {{PREFIX}}:Parameter ;
+    rdfs:range xsd:string .
+
+{{PREFIX}}:paramIn a owl:DatatypeProperty ;
+    rdfs:label "파라미터 위치"@ko ;
+    rdfs:comment "path | query | header"@ko ;
+    rdfs:domain {{PREFIX}}:Parameter ;
+    rdfs:range xsd:string .
+
+{{PREFIX}}:required a owl:DatatypeProperty ;
+    rdfs:label "필수 여부"@ko ;
+    rdfs:comment "파라미터·필드가 필수인지."@ko ;
+    rdfs:range xsd:boolean .
+
+{{PREFIX}}:fieldType a owl:DatatypeProperty ;
+    rdfs:label "값 유형"@ko ;
+    rdfs:comment "string | number | integer | boolean | object | array | any"@ko ;
+    rdfs:range xsd:string .
+
+{{PREFIX}}:statusCode a owl:DatatypeProperty ;
+    rdfs:label "상태 코드"@ko ;
+    rdfs:comment "HTTP 상태 코드 (100~599)."@ko ;
+    rdfs:domain {{PREFIX}}:ResponseCode ;
+    rdfs:range xsd:integer .
+
+{{PREFIX}}:schemaName a owl:DatatypeProperty ;
+    rdfs:label "스키마 이름"@ko ;
+    rdfs:comment "원래 스키마 이름 (명세 표기 그대로)."@ko ;
+    rdfs:domain {{PREFIX}}:PayloadSchema ;
+    rdfs:range xsd:string .
+
+{{PREFIX}}:fieldName a owl:DatatypeProperty ;
+    rdfs:label "필드 이름"@ko ;
+    rdfs:comment "원래 필드 이름 (명세 표기 그대로)."@ko ;
+    rdfs:domain {{PREFIX}}:SchemaField ;
+    rdfs:range xsd:string .
+
+{{PREFIX}}:influenceCategory a owl:DatatypeProperty ;
+    rdfs:label "영향 유형"@ko ;
+    rdfs:comment "affectsResponseOf의 영향 유형 (예시: 지식 데이터, 프롬프트, 검색 파라미터)."@ko ;
+    rdfs:domain {{PREFIX}}:Endpoint ;
+    rdfs:range xsd:string .
+
+{{PREFIX}}:influenceScope a owl:DatatypeProperty ;
+    rdfs:label "영향 범위"@ko ;
+    rdfs:comment "global | tenant | workspace | resource | session. global이 가장 넓다."@ko ;
+    rdfs:domain {{PREFIX}}:Endpoint ;
+    rdfs:range xsd:string .
+
+{{PREFIX}}:influenceCondition a owl:DatatypeProperty ;
+    rdfs:label "영향 조건"@ko ;
+    rdfs:comment "영향이 생기는 조건 설명."@ko ;
+    rdfs:domain {{PREFIX}}:Endpoint ;
+    rdfs:range xsd:string .
+
+{{PREFIX}}:requiresAdminAuth a owl:DatatypeProperty ;
+    rdfs:label "관리자 인증 필요"@ko ;
+    rdfs:comment "관리자(운영자) 인증이 필요한지. 키 값 자체는 기록하지 않는다."@ko ;
+    rdfs:domain {{PREFIX}}:Endpoint ;
+    rdfs:range xsd:boolean .
+
+{{PREFIX}}:inUse a owl:DatatypeProperty ;
+    rdfs:label "사용 여부"@ko ;
+    rdfs:comment "유지 판정이지만 현재 서비스에서 쓰지 않으면 false. 없으면 사용 중으로 본다."@ko ;
+    rdfs:domain {{PREFIX}}:Endpoint ;
+    rdfs:range xsd:boolean .
+
+{{PREFIX}}:isCurrentIntegration a owl:DatatypeProperty ;
+    rdfs:label "현재 연동 경로"@ko ;
+    rdfs:comment "실제 서비스 연동이 지금 호출하는 엔드포인트인지."@ko ;
+    rdfs:domain {{PREFIX}}:Endpoint ;
+    rdfs:range xsd:boolean .

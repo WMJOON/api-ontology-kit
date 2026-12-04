@@ -1,0 +1,18 @@
+# 클래스별 개체 수
+# 데이터가 어디에 얼마나 있는지 처음 볼 때 쓴다.
+#
+# 실행: python3 scripts/run_query.py queries/class_counts.rq
+
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX {{PREFIX}}: <{{NS}}>
+
+SELECT ?class ?label (COUNT(DISTINCT ?i) AS ?individuals)
+WHERE {
+  ?c a owl:Class . FILTER(STRSTARTS(STR(?c), STR({{PREFIX}}:)))
+  OPTIONAL { ?c rdfs:label ?label }
+  OPTIONAL { ?i a ?c }
+  BIND(CONCAT("{{PREFIX}}:", STRAFTER(STR(?c), STR({{PREFIX}}:))) AS ?class)
+}
+GROUP BY ?class ?label
+ORDER BY DESC(?individuals) ?class

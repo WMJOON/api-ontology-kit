@@ -1,0 +1,32 @@
+# 엔드포인트 조회
+# 코드(skos:notation)로 경로를 찾거나, 경로로 코드를 찾는다.
+#   - 코드로 찾기: FILTER 줄의 "EP-001" 을 바꾼다.
+#   - 경로로 찾기: 코드 FILTER 를 주석 처리하고 경로 FILTER 의 주석을 푼다 (부분 일치).
+#   - 전체 목록: 두 FILTER 를 모두 주석 처리한다.
+#
+# 실행: python3 scripts/run_query.py queries/endpoint_lookup.rq
+
+PREFIX {{PREFIX}}: <{{NS}}>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?code ?method ?path ?label ?tag ?domain ?status ?inUse ?adminAuth
+WHERE {
+  ?e a {{PREFIX}}:Endpoint ;
+     skos:notation ?code ;
+     {{PREFIX}}:method ?method ;
+     {{PREFIX}}:asIsPath ?path ;
+     {{PREFIX}}:lifecycleStatus/rdfs:label ?status ;
+     {{PREFIX}}:hasTag ?t .
+  ?t rdfs:label ?tag .
+  OPTIONAL { ?t {{PREFIX}}:tagDomain ?domain }
+  OPTIONAL { ?e rdfs:label ?label }
+  OPTIONAL { ?e {{PREFIX}}:inUse ?inUse0 }
+  OPTIONAL { ?e {{PREFIX}}:requiresAdminAuth ?a0 }
+  BIND(COALESCE(?inUse0, true) AS ?inUse)
+  BIND(COALESCE(?a0, false) AS ?adminAuth)
+
+  FILTER(?code = "EP-001")
+  # FILTER(CONTAINS(?path, "/health"))
+}
+ORDER BY ?code

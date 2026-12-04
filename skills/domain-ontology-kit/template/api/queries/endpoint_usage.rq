@@ -1,0 +1,97 @@
+# 엔드포인트 사용 방법
+# 지정한 엔드포인트의 호출 방법을 한 표로 보여 준다.
+# section 순서: 1 개요 → 2 파라미터 → 3 요청 본문 → 4 응답 코드 → 5 응답 본문
+# 필드가 하위 스키마를 참조하면(refSchema) 한 단계 더 펼쳐 "부모.자식" 이름으로 보여 준다.
+#
+# 대상 지정: 아래 VALUES 의 엔드포인트 코드를 바꾼다. 기본값은 EP-001.
+#   코드는 docs/endpoints.md 의 코드 열에 있다. 예시: "EP-002"
+#
+# 실행: python3 scripts/run_query.py queries/endpoint_usage.rq
+
+PREFIX {{PREFIX}}: <{{NS}}>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?section ?name ?location ?type ?required ?description
+WHERE {
+  VALUES ?code { "EP-001" }
+  ?e skos:notation ?code .
+
+  {
+    # 1 개요
+    ?e {{PREFIX}}:method ?m ; {{PREFIX}}:asIsPath ?p ; {{PREFIX}}:lifecycleStatus ?st .
+    OPTIONAL { ?e rdfs:label ?l }
+    OPTIONAL { ?e {{PREFIX}}:isCurrentIntegration ?cur }
+    BIND("1 개요" AS ?section)
+    BIND(CONCAT(?m, " ", ?p) AS ?name)
+    BIND(IF(BOUND(?cur) && ?cur, "현재 연동 경로", "") AS ?location)
+    BIND(STRAFTER(STR(?st), "Status_") AS ?type)
+    BIND(COALESCE(?l, "") AS ?description)
+  }
+  UNION
+  {
+    # 2 파라미터
+    ?e {{PREFIX}}:hasParameter ?prm .
+    ?prm {{PREFIX}}:paramName ?name ; {{PREFIX}}:paramIn ?location ; {{PREFIX}}:required ?required .
+    OPTIONAL { ?prm {{PREFIX}}:fieldType ?type }
+    OPTIONAL { ?prm rdfs:label ?description }
+    BIND("2 파라미터" AS ?section)
+  }
+  UNION
+  {
+    # 3 요청 본문 (한 단계 하위 스키마까지)
+    ?e {{PREFIX}}:hasRequestSchema ?rs .
+    ?rs {{PREFIX}}:schemaName ?sn ; {{PREFIX}}:hasField ?f .
+    ?f {{PREFIX}}:fieldName ?fn ; {{PREFIX}}:required ?required .
+    OPTIONAL { ?f {{PREFIX}}:fieldType ?type }
+    OPTIONAL { ?f rdfs:label ?fl }
+    OPTIONAL { ?f {{PREFIX}}:note ?fnote }
+    BIND("3 요청 본문" AS ?section)
+    BIND(?fn AS ?name)
+    BIND(?sn AS ?location)
+    BIND(CONCAT(COALESCE(?fl, ""), IF(BOUND(?fnote), CONCAT(" (", ?fnote, ")"), "")) AS ?description)
+  }
+  UNION
+  {
+    ?e {{PREFIX}}:hasRequestSchema ?rs .
+    ?rs {{PREFIX}}:hasField ?f .
+    ?f {{PREFIX}}:fieldName ?pn ; {{PREFIX}}:refSchema ?sub .
+    ?sub {{PREFIX}}:schemaName ?sn ; {{PREFIX}}:hasField ?c .
+    ?c {{PREFIX}}:fieldName ?cn ; {{PREFIX}}:required ?required .
+    OPTIONAL { ?c {{PREFIX}}:fieldType ?type }
+    OPTIONAL { ?c rdfs:label ?description }
+    BIND("3 요청 본문" AS ?section)
+    BIND(CONCAT(?pn, ".", ?cn) AS ?name)
+    BIND(?sn AS ?location)
+  }
+  UNION
+  {
+    # 4 응답 코드
+    ?e {{PREFIX}}:hasResponseCode ?rc .
+    ?rc {{PREFIX}}:statusCode ?sc .
+    OPTIONAL { ?rc rdfs:label ?description }
+    OPTIONAL { ?rc {{PREFIX}}:responseSchema/{{PREFIX}}:schemaName ?location }
+    BIND("4 응답 코드" AS ?section)
+    BIND(STR(?sc) AS ?name)
+  }
+  UNION
+  {
+    # 5 응답 본문 (200 기준, 두 단계 하위 스키마까지)
+    ?e {{PREFIX}}:hasResponseCode ?rc .
+    ?rc {{PREFIX}}:statusCode 200 ; {{PREFIX}}:responseSchema ?s0 .
+    ?s0 {{PREFIX}}:hasField ?f0 .
+    ?f0 {{PREFIX}}:fieldName ?n0 .
+    OPTIONAL {
+      ?f0 {{PREFIX}}:refSchema ?s1 . ?s1 {{PREFIX}}:hasField ?f1 . ?f1 {{PREFIX}}:fieldName ?n1 .
+      OPTIONAL { ?f1 {{PREFIX}}:refSchema ?s2 . ?s2 {{PREFIX}}:hasField ?f2 . ?f2 {{PREFIX}}:fieldName ?n2 . }
+    }
+    BIND(COALESCE(?f2, ?f1, ?f0) AS ?leaf)
+    ?leaf {{PREFIX}}:required ?required .
+    OPTIONAL { ?leaf {{PREFIX}}:fieldType ?type }
+    OPTIONAL { ?leaf rdfs:label ?description }
+    BIND("5 응답 본문" AS ?section)
+    BIND(CONCAT(?n0, IF(BOUND(?n1), CONCAT(".", ?n1), ""), IF(BOUND(?n2), CONCAT(".", ?n2), "")) AS ?name)
+    BIND("200" AS ?location)
+  }
+}
+ORDER BY ?section ?location ?name

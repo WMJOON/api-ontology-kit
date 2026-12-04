@@ -1,0 +1,90 @@
+# {{NAME}} API 프로필 SHACL 검증 규칙. 실행은 코어와 같다: python3 scripts/validate.py
+# 영향 범위(influenceScope)·상위 묶음(tagDomain) 값 목록은 서비스에 맞게 sh:in을 고친다.
+
+@prefix {{PREFIX}}: <{{NS}}> .
+@prefix shape: <{{NS_BASE}}-shape#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+shape:Endpoint a sh:NodeShape ;
+  sh:targetClass {{PREFIX}}:Endpoint ;
+  sh:property [ sh:path skos:notation ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "^EP-[0-9]{3}$" ;
+                sh:message "엔드포인트는 EP-000 형식 코드(skos:notation)를 정확히 하나 가져야 한다" ] ;
+  sh:property [ sh:path {{PREFIX}}:method ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "GET" "POST" "PUT" "PATCH" "DELETE" ) ] ;
+  sh:property [ sh:path {{PREFIX}}:asIsPath ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "^/" ] ;
+  sh:property [ sh:path {{PREFIX}}:lifecycleStatus ; sh:minCount 1 ; sh:maxCount 1 ; sh:class {{PREFIX}}:LifecycleStatus ] ;
+  sh:property [ sh:path {{PREFIX}}:hasTag ; sh:minCount 1 ; sh:maxCount 1 ; sh:class {{PREFIX}}:ApiTag ] ;
+  sh:property [ sh:path {{PREFIX}}:hasParameter ; sh:class {{PREFIX}}:Parameter ] ;
+  sh:property [ sh:path {{PREFIX}}:hasRequestSchema ; sh:class {{PREFIX}}:PayloadSchema ] ;
+  sh:property [ sh:path {{PREFIX}}:hasResponseCode ; sh:class {{PREFIX}}:ResponseCode ] ;
+  sh:property [ sh:path {{PREFIX}}:affectsResponseOf ; sh:class {{PREFIX}}:Endpoint ] ;
+  sh:property [ sh:path {{PREFIX}}:supersedes ; sh:class {{PREFIX}}:Endpoint ] ;
+  sh:property [ sh:path {{PREFIX}}:requiresAdminAuth ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
+  sh:property [ sh:path {{PREFIX}}:inUse ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
+  sh:property [ sh:path {{PREFIX}}:isCurrentIntegration ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
+  sh:property [ sh:path {{PREFIX}}:influenceScope ; sh:maxCount 1 ; sh:in ( "global" "tenant" "workspace" "resource" "session" ) ] ;
+  sh:property [ sh:path {{PREFIX}}:statedIn ; sh:minCount 1 ;
+                sh:message "엔드포인트는 출처 문서(statedIn)가 하나 이상 있어야 한다" ] ;
+  sh:sparql [
+    sh:message "엔드포인트 IRI 로컬 이름과 skos:notation 코드가 같아야 한다" ;
+    sh:select """
+      PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+      SELECT $this WHERE { $this skos:notation ?c FILTER(!STRENDS(STR($this), CONCAT("#", ?c)) && !STRENDS(STR($this), CONCAT("/", ?c))) }
+    """ ] ;
+  sh:sparql [
+    sh:message "영향 관계(affectsResponseOf)가 있으면 영향 유형·범위(influenceCategory, influenceScope)가 있어야 한다" ;
+    sh:select """
+      PREFIX {{PREFIX}}: <{{NS}}>
+      SELECT $this WHERE { $this {{PREFIX}}:affectsResponseOf ?t
+        FILTER(NOT EXISTS { $this {{PREFIX}}:influenceCategory ?c } || NOT EXISTS { $this {{PREFIX}}:influenceScope ?s }) }
+    """ ] ;
+  sh:sparql [
+    sh:message "삭제 판정 엔드포인트는 현재 연동 경로(isCurrentIntegration true)일 수 없다" ;
+    sh:select """
+      PREFIX {{PREFIX}}: <{{NS}}>
+      SELECT $this WHERE { $this {{PREFIX}}:lifecycleStatus {{PREFIX}}:Status_Delete ; {{PREFIX}}:isCurrentIntegration true }
+    """ ] .
+
+shape:ApiTag a sh:NodeShape ;
+  sh:targetClass {{PREFIX}}:ApiTag ;
+  sh:property [ sh:path rdfs:label ; sh:minCount 1 ] ;
+  sh:property [ sh:path {{PREFIX}}:tagDomain ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] .
+
+shape:Parameter a sh:NodeShape ;
+  sh:targetClass {{PREFIX}}:Parameter ;
+  sh:property [ sh:path {{PREFIX}}:paramName ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+  sh:property [ sh:path {{PREFIX}}:paramIn ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "path" "query" "header" ) ] ;
+  sh:property [ sh:path {{PREFIX}}:required ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
+  sh:sparql [
+    sh:message "경로 파라미터(paramIn path)는 필수(required true)여야 한다" ;
+    sh:select """
+      PREFIX {{PREFIX}}: <{{NS}}>
+      SELECT $this WHERE { $this {{PREFIX}}:paramIn "path" ; {{PREFIX}}:required false }
+    """ ] .
+
+shape:ResponseCode a sh:NodeShape ;
+  sh:targetClass {{PREFIX}}:ResponseCode ;
+  sh:property [ sh:path {{PREFIX}}:statusCode ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ;
+                sh:minInclusive 100 ; sh:maxInclusive 599 ] ;
+  sh:property [ sh:path {{PREFIX}}:responseSchema ; sh:maxCount 1 ; sh:class {{PREFIX}}:PayloadSchema ] .
+
+shape:PayloadSchema a sh:NodeShape ;
+  sh:targetClass {{PREFIX}}:PayloadSchema ;
+  sh:property [ sh:path {{PREFIX}}:schemaName ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+  sh:property [ sh:path {{PREFIX}}:hasField ; sh:class {{PREFIX}}:SchemaField ] .
+
+shape:SchemaField a sh:NodeShape ;
+  sh:targetClass {{PREFIX}}:SchemaField ;
+  sh:property [ sh:path {{PREFIX}}:fieldName ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+  sh:property [ sh:path {{PREFIX}}:required ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
+  sh:property [ sh:path {{PREFIX}}:fieldType ; sh:maxCount 1 ; sh:in ( "string" "number" "integer" "boolean" "object" "array" "any" ) ] ;
+  sh:property [ sh:path {{PREFIX}}:refSchema ; sh:maxCount 1 ; sh:class {{PREFIX}}:PayloadSchema ] ;
+  sh:sparql [
+    sh:message "필드는 정확히 하나의 스키마에 속해야 한다 (hasField 역방향 1개)" ;
+    sh:select """
+      PREFIX {{PREFIX}}: <{{NS}}>
+      SELECT $this WHERE { $this a {{PREFIX}}:SchemaField OPTIONAL { ?s {{PREFIX}}:hasField $this } }
+      GROUP BY $this HAVING (COUNT(?s) != 1)
+    """ ] .

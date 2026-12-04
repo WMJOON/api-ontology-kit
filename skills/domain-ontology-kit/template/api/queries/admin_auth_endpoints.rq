@@ -1,0 +1,22 @@
+# 관리자 인증이 필요한 엔드포인트 목록
+# requiresAdminAuth true 인 엔드포인트와, 다른 엔드포인트 응답에 영향을 주는지(affectsResponseOf)를 함께 보여 준다.
+# 인증 값(키·토큰)은 이 온톨로지에 기록하지 않는다.
+#
+# 실행: python3 scripts/run_query.py queries/admin_auth_endpoints.rq
+
+PREFIX {{PREFIX}}: <{{NS}}>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?code ?method ?path ?label ?category (COUNT(DISTINCT ?t) AS ?affectsCount)
+WHERE {
+  ?e {{PREFIX}}:requiresAdminAuth true ;
+     skos:notation ?code ;
+     {{PREFIX}}:method ?method ;
+     {{PREFIX}}:asIsPath ?path .
+  OPTIONAL { ?e rdfs:label ?label }
+  OPTIONAL { ?e {{PREFIX}}:influenceCategory ?category }
+  OPTIONAL { ?e {{PREFIX}}:affectsResponseOf ?t }
+}
+GROUP BY ?code ?method ?path ?label ?category
+ORDER BY DESC(?affectsCount) ?code

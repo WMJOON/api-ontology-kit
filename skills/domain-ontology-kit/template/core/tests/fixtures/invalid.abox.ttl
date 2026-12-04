@@ -1,0 +1,26 @@
+# 위반 예시(negative fixture). 검증 규칙이 실제로 위반을 잡는지 확인하는 용도다. 정본 데이터에는 넣지 않는다.
+# '# expect: 검사 종류 | 대상 IRI 일부 | 메시지 일부' 주석을 tests/test_validation.py가 읽는다.
+
+@prefix {{PREFIX}}: <{{NS}}> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# expect: [core] | Source_NoDate | 기준일(documentDate
+{{PREFIX}}:Source_NoDate a {{PREFIX}}:SourceDocument ;
+  rdfs:label "기준일 없는 출처" ;
+  skos:notation "dup-code" .
+
+# expect: [sparql] | Source_DupCode | 코드(skos:notation)가 겹치면
+{{PREFIX}}:Source_DupCode a {{PREFIX}}:SourceDocument ;
+  rdfs:label "코드 중복 출처" ;
+  {{PREFIX}}:documentDate "2026-01-01"^^xsd:date ;
+  skos:notation "dup-code" .
+
+# expect: [lint] | bad_snake_source | PascalCase
+# expect: [core] | bad_snake_source | statedIn은 출처 문서
+# expect: [lint] | Source_Missing | 주어로 정의되지 않은
+{{PREFIX}}:bad_snake_source a {{PREFIX}}:SourceDocument ;
+  rdfs:label "이름 규칙 위반" ;
+  {{PREFIX}}:documentDate "2026-01-01"^^xsd:date ;
+  {{PREFIX}}:statedIn {{PREFIX}}:Source_Missing .

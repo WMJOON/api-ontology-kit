@@ -1,0 +1,35 @@
+# {{NAME}} 온톨로지 SHACL 검증 규칙.
+# Core 제약(sh:property, sh:class, sh:in 등)은 pyshacl로, SPARQL 제약(sh:sparql)은 같은 질의를 pyoxigraph로 실행한다.
+# SPARQL 제약은 SELECT $this 형식으로 쓰고, sh:targetClass가 있으면 그 클래스 개체만 위반으로 센다.
+# 규칙을 더하면 tests/fixtures/ 에 위반 예시와 '# expect:' 주석을 함께 넣는다.
+# 실행: python3 scripts/validate.py   (IRI 린트 + SHACL Core + SPARQL 규칙)
+
+@prefix {{PREFIX}}: <{{NS}}> .
+@prefix shape: <{{NS_BASE}}-shape#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# ---------- 공통 ----------
+
+shape:SourceDocument a sh:NodeShape ;
+  sh:targetClass {{PREFIX}}:SourceDocument ;
+  sh:property [ sh:path rdfs:label ; sh:minCount 1 ;
+                sh:message "출처 문서는 이름(rdfs:label)이 있어야 한다" ] ;
+  sh:property [ sh:path {{PREFIX}}:documentDate ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ;
+                sh:message "출처 문서는 기준일(documentDate, xsd:date)을 정확히 하나 가져야 한다" ] .
+
+shape:StatedIn a sh:NodeShape ;
+  sh:targetSubjectsOf {{PREFIX}}:statedIn ;
+  sh:property [ sh:path {{PREFIX}}:statedIn ; sh:class {{PREFIX}}:SourceDocument ;
+                sh:message "statedIn은 출처 문서(SourceDocument)를 가리켜야 한다" ] .
+
+shape:UniqueNotation a sh:NodeShape ;
+  sh:targetSubjectsOf skos:notation ;
+  sh:sparql [
+    sh:message "같은 클래스 안에서 코드(skos:notation)가 겹치면 안 된다" ;
+    sh:select """
+      PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+      SELECT DISTINCT $this WHERE { $this a ?c ; skos:notation ?n . ?o a ?c ; skos:notation ?n FILTER(?o != $this) }
+    """ ] .
