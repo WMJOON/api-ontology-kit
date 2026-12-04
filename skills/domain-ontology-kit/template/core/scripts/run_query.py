@@ -3,10 +3,13 @@
 
 사용: python3 scripts/run_query.py queries/class_counts.rq
 """
+import os
 import sys
 
 import pyoxigraph as ox
 
+# 심링크로 연동해도 프로젝트 쪽 scripts/의 onto.py를 쓰도록, realpath가 아닌 실행 경로의 폴더를 먼저 둔다.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import onto
 
 

@@ -1,6 +1,6 @@
 ---
 name: domain-ontology-kit
-version: 0.1.0
+version: 0.2.0
 description: 프로젝트 안에 TTL 정본 도메인 온톨로지 폴더(ontology/)를 만들고 운영하는 키트다. 구성은 TBox·ABox·SHACL shapes, 검증 파이프라인(IRI 린트 + pyshacl Core + pyoxigraph SPARQL 규칙), SPARQL 질의, 생성 문서, 위반 예시 테스트, 3단계 README다. API 프로필(--profile api)을 켜면 엔드포인트 고정 코드(EP-001), 파라미터·스키마·응답 코드, 엔드포인트 간 영향 관계, endpoints.md·CHANGELOG 생성과 영향도 질의가 더해진다. "도메인 온톨로지 만들어", "ontology 폴더 세팅", "API를 TTL로 관리", "TTL 정본 + SHACL 검증", "이 프로젝트에도 온톨로지 붙이자", "domain-ontology-kit"이라고 할 때 사용한다. SKB 저장소(ontology/semantic/<domain>, registry)의 온톨로지 작업에는 skb-ontology를 쓴다.
 ---
 
@@ -41,8 +41,11 @@ python3 ~/.claude/skills/domain-ontology-kit/scripts/init_ontology.py <프로젝
 ```bash
 python3 .../init_ontology.py <기존 폴더> --scripts-only [--profile api]          # 덮어쓸 목록만 보여 줌
 python3 .../init_ontology.py <기존 폴더> --scripts-only [--profile api] --force  # 사용자 확인 후
+python3 .../init_ontology.py <기존 폴더> --scripts-only [--profile api] --link --force  # 사본을 심링크로 전환
 ```
 
+- **`--link`**: 공급 스크립트(scripts/*.py, tests/test_validation.py)를 키트 원본을 가리키는 심링크로 둔다. 새 폴더 생성에도 붙일 수 있다. 링크 대상은 실행한 init_ontology.py 경로 기준이다. 사본으로 되돌리려면 `--link` 없이 `--scripts-only --force`를 실행한다.
+- **트레이드오프**: 키트 수정이 모든 링크 폴더에 즉시 반영되지만, 키트가 없는 기기에서는 동작하지 않는다. 기본은 사본이다.
 - 데이터·질의·문서는 건드리지 않는다. 덮어쓰기 전에 사용자에게 목록을 보여 준다.
 - test_validation.py는 fixture 주석의 `# expect:`를 읽는다. 기존 EXPECTED 표가 있으면 fixture 주석으로 옮긴다.
 - build_docs.py는 docs/ontology-model.md를 생성 문서로 덮어쓴다. 손으로 쓴 ontology-model.md가 있으면 먼저 다른 이름으로 옮길지 묻는다.

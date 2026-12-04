@@ -20,6 +20,8 @@ import pyoxigraph as ox
 from pyshacl import validate as shacl_validate
 from rdflib import RDF, Graph, Namespace
 
+# 심링크로 연동해도 프로젝트 쪽 scripts/의 onto.py를 쓰도록, realpath가 아닌 실행 경로의 폴더를 먼저 둔다.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import onto
 
 SH = Namespace("http://www.w3.org/ns/shacl#")

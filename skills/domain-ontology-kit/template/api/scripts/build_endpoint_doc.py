@@ -9,8 +9,11 @@ TTL이 정본이므로 세 문서는 직접 고치지 않는다.
 사용: python3 scripts/build_endpoint_doc.py
 """
 import os
+import sys
 from collections import OrderedDict
 
+# 심링크로 연동해도 프로젝트 쪽 scripts/의 onto.py를 쓰도록, realpath가 아닌 실행 경로의 폴더를 먼저 둔다.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import onto
 
 Q = """

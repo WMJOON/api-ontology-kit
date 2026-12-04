@@ -11,6 +11,8 @@ import os
 import subprocess
 import sys
 
+# 심링크로 연동해도 프로젝트 쪽 scripts/의 onto.py를 쓰도록, realpath가 아닌 실행 경로의 폴더를 먼저 둔다.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import onto
 
 Q_CLASS = """
@@ -80,8 +82,7 @@ def main():
         f.write("\n".join(lines) + "\n")
     print(f"wrote {out}: 클래스 {len(classes)}, 속성 {len(props)}")
 
-    here = os.path.dirname(os.path.abspath(__file__))
-    for script in sorted(glob.glob(os.path.join(here, "build_*_doc.py"))):
+    for script in sorted(glob.glob(os.path.join(onto.ROOT, "scripts", "build_*_doc.py"))):
         r = subprocess.run([sys.executable, script])
         if r.returncode != 0:
             sys.exit(r.returncode)

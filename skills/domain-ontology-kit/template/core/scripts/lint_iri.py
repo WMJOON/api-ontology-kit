@@ -9,11 +9,14 @@
 사용: python3 scripts/lint_iri.py [--extra FILE.ttl ...]   위반이 있으면 종료 코드 1
 """
 import argparse
+import os
 import re
 import sys
 
 from rdflib import OWL, RDF, Graph, URIRef
 
+# 심링크로 연동해도 프로젝트 쪽 scripts/의 onto.py를 쓰도록, realpath가 아닌 실행 경로의 폴더를 먼저 둔다.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import onto
 
 PASCAL = re.compile(r"^[A-Z][A-Za-z0-9]*$")
