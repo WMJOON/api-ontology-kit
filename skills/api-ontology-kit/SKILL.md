@@ -1,17 +1,17 @@
 ---
-name: domain-ontology-kit
+name: api-ontology-kit
 version: 0.2.0
-description: 프로젝트 안에 TTL 정본 도메인 온톨로지 폴더(ontology/)를 만들고 운영하는 키트다. 구성은 TBox·ABox·SHACL shapes, 검증 파이프라인(IRI 린트 + pyshacl Core + pyoxigraph SPARQL 규칙), SPARQL 질의, 생성 문서, 위반 예시 테스트, 3단계 README다. API 프로필(--profile api)을 켜면 엔드포인트 고정 코드(EP-001), 파라미터·스키마·응답 코드, 엔드포인트 간 영향 관계, endpoints.md·CHANGELOG 생성과 영향도 질의가 더해진다. "도메인 온톨로지 만들어", "ontology 폴더 세팅", "API를 TTL로 관리", "TTL 정본 + SHACL 검증", "이 프로젝트에도 온톨로지 붙이자", "domain-ontology-kit"이라고 할 때 사용한다. SKB 저장소(ontology/semantic/<domain>, registry)의 온톨로지 작업에는 skb-ontology를 쓴다.
+description: 프로젝트 안에 TTL 정본 도메인 온톨로지 폴더(ontology/)를 만들고 운영하는 키트다. 구성은 TBox·ABox·SHACL shapes, 검증 파이프라인(IRI 린트 + pyshacl Core + pyoxigraph SPARQL 규칙), SPARQL 질의, 생성 문서, 위반 예시 테스트, 3단계 README다. API 프로필(--profile api)을 켜면 엔드포인트 고정 코드(EP-001), 파라미터·스키마·응답 코드, 엔드포인트 간 영향 관계, endpoints.md·CHANGELOG 생성과 영향도 질의가 더해진다. "도메인 온톨로지 만들어", "ontology 폴더 세팅", "API를 TTL로 관리", "TTL 정본 + SHACL 검증", "이 프로젝트에도 온톨로지 붙이자", "api-ontology-kit"이라고 할 때 사용한다. SKB 저장소(ontology/semantic/<domain>, registry)의 온톨로지 작업에는 skb-ontology를 쓴다.
 ---
 
-# domain-ontology-kit
+# api-ontology-kit
 
 정본은 data/의 TTL이다. docs/의 생성 문서와 질의 결과는 모두 TTL에서 나온다. 키트는 폴더를 만들고 스크립트를 공급만 한다. 만든 뒤에는 그 폴더의 README.md가 운영 규칙이다.
 
 ## 1. 새로 만들기
 
 ```bash
-python3 ~/.claude/skills/domain-ontology-kit/scripts/init_ontology.py <프로젝트>/ontology \
+python3 ~/.claude/skills/api-ontology-kit/scripts/init_ontology.py <프로젝트>/ontology \
   --prefix acme --ns http://example.org/acme# --name "애크미" [--profile api]
 ```
 
